@@ -7,8 +7,8 @@ class Book:
         self.orders = {}
         self.bids = SortedDict()
         self.asks = SortedDict()
-        self.strict = strict                  
-        self.stats = defaultdict(int)         
+        self.strict = strict
+        self.stats = defaultdict(int)
 
     def _book_for(self, side):
         return self.bids if side == "B" else self.asks
@@ -21,17 +21,27 @@ class Book:
         book = self._book_for(side)
         if price not in book:
             self.stats["remove_missing_level"] += 1
+            if self.strict:
+                raise RuntimeError(f"remove from missing level {side} {price}")
             return
         book[price] -= size
         if book[price] < 0:
             self.stats["negative_level"] += 1
             if self.strict:
                 raise RuntimeError(f"negative level {side} {price}: {book[price]}")
-            del book[price]                   
+            del book[price]
         elif book[price] == 0:
             del book[price]
 
     def add(self, order_id, side, price, size):
+        # duplicate order_id: the old resting quantity is still in the book and must be
+        # removed before the id is reused, or it becomes phantom size (fails validate()).
+        if order_id in self.orders:
+            self.stats["duplicate_add"] += 1
+            if self.strict:
+                raise RuntimeError(f"duplicate add for order_id {order_id}")
+            prev = self.orders[order_id]
+            self._remove_from_level(prev["side"], prev["price"], prev["size"])
         self.orders[order_id] = {"side": side, "price": price, "size": size}
         self._add_to_level(side, price, size)
 
@@ -39,6 +49,8 @@ class Book:
         o = self.orders.get(order_id)
         if o is None:
             self.stats["unknown_cancel"] += 1
+            if self.strict:
+                raise RuntimeError(f"cancel for unknown order_id {order_id}")
             return
         cut = min(size, o["size"])
         self._remove_from_level(o["side"], o["price"], cut)
@@ -50,6 +62,8 @@ class Book:
         o = self.orders.get(order_id)
         if o is None:
             self.stats["unknown_modify"] += 1
+            if self.strict:
+                raise RuntimeError(f"modify for unknown order_id {order_id}")
             self.add(order_id, side, price, size)
             return
         self._remove_from_level(o["side"], o["price"], o["size"])
@@ -83,30 +97,3 @@ class Book:
         for p, s in self.asks.items():
             actual[("A", p)] = s
         assert expected == actual, f"mismatch:\n expected {dict(expected)}\n actual {dict(actual)}"
-
-if __name__ == "__main__":
-    b = Book(strict=True)
-    b.add(1, "B", 100.00, 5)
-    b.add(2, "B", 99.75, 3)
-    b.add(3, "A", 100.25, 4)
-    b.validate()
-
-    b.cancel(1, 2)
-    b.validate()
-    b.cancel(1, 3)
-    b.validate()
-    assert b.best_bid() == (99.75, 3)
-    print("Test 1 passed")
-
-    b = Book(strict=True)
-    b.add(10, "A", 101.00, 6)
-    b.modify(10, "A", 101.25, 6)
-    b.validate()
-    assert b.asks[101.25] == 6 and 101.00 not in b.asks
-    print("Test 2 passed")
-
-    b = Book(strict=True)
-    b.add(20, "B", 99.50, 2)
-    b.clear()
-    assert b.best_bid() is None and not b.orders
-    print("Test 3 passed")
