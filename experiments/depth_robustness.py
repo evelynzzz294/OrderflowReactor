@@ -14,9 +14,10 @@ import pandas as pd
 import numpy as np
 import databento as db
 import pyarrow as pa, pyarrow.parquet as pq
-from book import Book
+from src.book import Book
+from src.paths import data_dir
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+BASE = data_dir()
 RAW_DIR = os.path.join(BASE, "MNQ_c_0")
 DATES = ["20260427", "20260505", "20260513", "20260521"]
 DEPTH = 10

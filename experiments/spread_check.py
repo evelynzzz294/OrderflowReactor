@@ -13,8 +13,10 @@ import os
 import numpy as np
 import pandas as pd
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
-DATE = "20260521"
+from src.paths import data_dir, session_date
+
+BASE = data_dir()
+DATE = session_date()
 N_L1_BINS = 20
 TICK = 250_000_000
 L1_EDGES = np.linspace(0.0, 1.0, N_L1_BINS + 1)

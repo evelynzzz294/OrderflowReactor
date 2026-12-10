@@ -1,11 +1,14 @@
+import os
 import databento as db
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
-from book import Book
+from src.book import Book
+from src.paths import data_dir, session_date
 
-DATA_PATH = r"C:\Users\evezh\Downloads\OrderFlowReactor\MNQ_c_0\MNQ_c_0_mbo_20260521.dbn.zst"
-OUT_PATH  = r"C:\Users\evezh\Downloads\OrderFlowReactor\MNQ_book_states_20260521.parquet"
+BASE, DATE = data_dir(), session_date()
+DATA_PATH = os.path.join(BASE, "MNQ_c_0", f"MNQ_c_0_mbo_{DATE}.dbn.zst")
+OUT_PATH  = os.path.join(BASE, f"MNQ_book_states_{DATE}.parquet")
 MAX_RECORDS = None   # test slice first; set to None for the full day
 DEPTH = 10
 FLUSH_EVERY = 1_000_000

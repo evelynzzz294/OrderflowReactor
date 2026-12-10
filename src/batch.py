@@ -1,11 +1,13 @@
 import os
 import pandas as pd
 import numpy as np
-from book import Book
+from src.book import Book
 import databento as db
 import pyarrow as pa, pyarrow.parquet as pq
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 RAW_DIR = os.path.join(BASE, "MNQ_c_0")
 DEPTH = 10
 FLUSH_EVERY = 1_000_000

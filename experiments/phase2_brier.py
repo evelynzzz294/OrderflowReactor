@@ -26,7 +26,9 @@ import os
 import pandas as pd
 import numpy as np
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 DATES = ["20260427", "20260505", "20260513", "20260521"]
 N_L1_BINS = 20
 N_DEPTH_BINS = 5

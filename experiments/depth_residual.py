@@ -27,7 +27,9 @@ import numpy as np
 # This first diagnostic is single-day; multi-day validation comes later.
 import glob, os
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 N_BINS = 20
 DEPTH_LEVELS = range(2, 11)   # levels 2..10
 

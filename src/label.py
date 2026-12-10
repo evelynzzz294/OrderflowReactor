@@ -1,8 +1,12 @@
+import os
 import pandas as pd
 import numpy as np
 
-STATES_PATH = r"C:\Users\evezh\Downloads\OrderFlowReactor\MNQ_book_states_20260521.parquet"
-OUT_PATH    = r"C:\Users\evezh\Downloads\OrderFlowReactor\MNQ_labeled_20260521.parquet"
+from src.paths import data_dir, session_date
+
+BASE, DATE = data_dir(), session_date()
+STATES_PATH = os.path.join(BASE, f"MNQ_book_states_{DATE}.parquet")
+OUT_PATH    = os.path.join(BASE, f"MNQ_labeled_{DATE}.parquet")
 
 
 def label_states(states_path, out_path):

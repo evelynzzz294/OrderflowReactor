@@ -16,8 +16,10 @@ import os
 import numpy as np
 import pandas as pd
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
-DATE = "20260521"
+from src.paths import data_dir, session_date
+
+BASE = data_dir()
+DATE = session_date()
 N_L1_BINS = 20
 DEPTH_RANGES = {"L1": [1], "L1-2": [1, 2], "L1-5": [1, 2, 3, 4, 5]}
 
