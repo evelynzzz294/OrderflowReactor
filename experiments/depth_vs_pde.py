@@ -21,7 +21,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 PRED = os.path.join(BASE, "phase2_predictions.parquet")
 PLOT = os.path.join(BASE, "depth_vs_pde.png")
 RESID_PLOT = os.path.join(BASE, "depth_pde_residuals.png")

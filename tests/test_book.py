@@ -7,7 +7,7 @@ strict mode must catch. Run with:  pytest tests/test_book.py -v
 """
 
 import pytest
-from book import Book
+from src.book import Book
 
 
 # ---- basic adds / levels ------------------------------------------------------

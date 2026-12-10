@@ -1,9 +1,13 @@
+import os
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-LABELED_PATH = r"C:\Users\evezh\Downloads\OrderFlowReactor\MNQ_labeled_20260521.parquet"
-PLOT_PATH    = r"C:\Users\evezh\Downloads\OrderFlowReactor\calibration_20260521.png"
+from src.paths import data_dir, session_date
+
+BASE, DATE = data_dir(), session_date()
+LABELED_PATH = os.path.join(BASE, f"MNQ_labeled_{DATE}.parquet")
+PLOT_PATH    = os.path.join(BASE, f"calibration_{DATE}.png")
 N_BINS = 20
 
 

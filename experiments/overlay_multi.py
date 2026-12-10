@@ -3,7 +3,9 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 DAYS = ["20260427", "20260505", "20260513", "20260521"]
 PLOT_PATH = os.path.join(BASE, "overlay_multiday.png")
 N_BINS = 20

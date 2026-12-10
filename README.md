@@ -46,31 +46,43 @@ The project proceeds through eight connected findings:
 ## Repository
 
 ```
-README.md           Project overview and results
-requirements.txt    Dependencies
-book.py             L3 order-book reconstruction + validation
-record_states.py    State extraction (+ L10 depth)
-label.py            First-passage labeling
-calibrate.py        Empirical calibration curve
-overlay.py          Empirical vs. theory (single session)
-overlay_multi.py    Per-day curves, mean/band, gap table
-batch.py            Multi-day pipeline
-correlation.py      Queue-increment correlation
-depth_residual.py   Depth signal within fixed L1 bins (contrarian finding)
-depth_robustness.py Multi-day robustness of the depth signal
-phase2_brier.py     L1 vs L1+depth out-of-sample Brier (leave-one-day-out)
-depth_vs_pde.py     PDE vs L1 vs L1+depth; depth-conditioned residuals
-edge_decay.py       Signal persistence vs holding horizon
-backtest_stage1.py  Gross directional value (threshold sweep, no costs)
-backtest_stage2.py  Net of spread cost; break-even transaction cost
-thickness_test.py   Total book volume (thickness) conditioning test (null)
-trend_filter.py     Trend-confirmation filter on the imbalance signal
-realtime_strict.py  Strict per-state entry gates (imbalance + trend + volume)
-persistence_exit.py Signal-persistence exit (hold while criteria hold)
-figures/            Project figures
+README.md               Project overview and results
+requirements.txt        Dependencies
+pytest.ini              Test configuration
+
+src/                    Data pipeline: raw MBO -> order book -> labeled states
+  book.py               L3 order-book reconstruction + validation
+  record_states.py      State extraction (+ L10 depth), one session
+  label.py              First-passage labeling, one session
+  batch.py              Multi-day pipeline (record + label)
+  paths.py              Data folder and session date (--data-dir, --date)
+
+experiments/            Analyses, in the order they appear below
+  calibrate.py          Empirical calibration curve
+  overlay.py            Empirical vs. theory (single session)
+  overlay_multi.py      Per-day curves, mean/band, gap table
+  correlation.py        Queue-increment correlation
+  depth_residual.py     Depth signal within fixed L1 bins (contrarian finding)
+  depth_robustness.py   Multi-day robustness of the depth signal
+  phase2_brier.py       L1 vs L1+depth out-of-sample Brier (leave-one-day-out)
+  depth_vs_pde.py       PDE vs L1 vs L1+depth; depth-conditioned residuals
+  thickness_test.py     Total book volume (thickness) conditioning test (null)
+  edge_decay.py         Signal persistence vs holding horizon
+  backtest_stage1.py    Gross directional value (threshold sweep, no costs)
+  backtest_stage2.py    Net of spread cost; break-even transaction cost
+  spread_check.py       Spread distribution behind the round-trip cost
+  trend_filter.py       Trend-confirmation filter on the imbalance signal
+  combined_filter.py    Stacked threshold + trend + volume filters
+  realtime_strict.py    Strict per-state entry gates (imbalance + trend + volume)
+  persistence_exit.py   Signal-persistence exit (hold while criteria hold)
+
+tests/
+  test_book.py          Order-book invariants, including malformed-event cases
+
+figures/                Project figures
 ```
 
-**Pipeline:** raw `.dbn.zst` → `record_states` → `label` → `calibrate` / `overlay`. Multi-day: `batch` → `overlay_multi`. Depth: `depth_residual` → `depth_robustness` → `phase2_brier` → `depth_vs_pde`. Trading: `edge_decay` → `backtest_stage1` → `backtest_stage2`.
+**Pipeline:** raw `.dbn.zst` → `src.record_states` → `src.label` → `experiments.calibrate` / `experiments.overlay`. Multi-day: `src.batch` → `experiments.overlay_multi`. Depth: `depth_residual` → `depth_robustness` → `phase2_brier` → `depth_vs_pde`. Trading: `edge_decay` → `backtest_stage1` → `backtest_stage2`.
 
 ---
 
@@ -103,9 +115,10 @@ MBO is the most detailed market-data schema available, containing individual ord
 
 **Reproducing results:**
 1. Install dependencies: `pip install -r requirements.txt`
-2. Obtain the MNQ MBO `.dbn.zst` files from Databento and set the paths at the top of the scripts (or `batch.py`).
-3. Run the pipeline: `python batch.py` then `python overlay_multi.py` (single day: `record_states.py` → `label.py` → `calibrate.py` / `overlay.py`).
-4. Optional: `python correlation.py` for the queue-increment correlation.
+2. Put the Databento MNQ MBO files in `<data-dir>/MNQ_c_0/` (e.g. `MNQ_c_0_mbo_20260521.dbn.zst`). By default `<data-dir>` is the folder that contains this repository; override it with `--data-dir PATH` on any script, or set the `ORDERFLOW_DATA_DIR` environment variable. Derived parquet files and plots are written to the same folder.
+3. From the repository root, run the pipeline: `python -m src.batch`, then `python -m experiments.overlay_multi`. Single day: `python -m src.record_states --date 20260521` → `python -m src.label` → `python -m experiments.calibrate` / `python -m experiments.overlay`.
+4. Optional: `python -m experiments.correlation` for the queue-increment correlation.
+5. Tests: `pytest`.
 
 ---
 

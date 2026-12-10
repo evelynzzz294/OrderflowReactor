@@ -23,7 +23,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 DATES = ["20260427", "20260505", "20260513", "20260521"]
 N_L1_BINS = 20
 HORIZONS = [1, 2, 5, 10, 20, 50, 100, 200]

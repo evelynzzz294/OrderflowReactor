@@ -22,7 +22,9 @@ import os
 import numpy as np
 import pandas as pd
 
-BASE = r"C:\Users\evezh\Downloads\OrderFlowReactor"
+from src.paths import data_dir
+
+BASE = data_dir()
 DATES = ["20260427", "20260505", "20260513", "20260521"]
 N_L1_BINS = 20
 TAUS = [0.00, 0.02, 0.04, 0.06, 0.08, 0.10]
