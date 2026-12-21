@@ -54,6 +54,7 @@ src/                    Data pipeline: raw MBO -> order book -> labeled states
   book.py               L3 order-book reconstruction + validation
   record_states.py      State extraction (+ L10 depth), one session
   label.py              First-passage labeling, one session
+  features.py           Per-day feature file: label, spread, depth, session, move type
   batch.py              Multi-day pipeline (record + label)
   paths.py              Data folder and session date (--data-dir, --date)
 
@@ -117,8 +118,9 @@ MBO is the most detailed market-data schema available, containing individual ord
 1. Install dependencies: `pip install -r requirements.txt`
 2. Put the Databento MNQ MBO files in `<data-dir>/MNQ_c_0/` (e.g. `MNQ_c_0_mbo_20260521.dbn.zst`). By default `<data-dir>` is the folder that contains this repository; override it with `--data-dir PATH` on any script, or set the `ORDERFLOW_DATA_DIR` environment variable. Derived parquet files and plots are written to the same folder.
 3. From the repository root, run the pipeline: `python -m src.batch`, then `python -m experiments.overlay_multi`. Single day: `python -m src.record_states --date 20260521` → `python -m src.label` → `python -m experiments.calibrate` / `python -m experiments.overlay`.
-4. Optional: `python -m experiments.correlation` for the queue-increment correlation.
-5. Tests: `pytest`.
+4. Shared feature files: after `python -m src.record_states --date YYYYMMDD` for each session, run `python -m src.features` (add `--check` to compare labels with existing `MNQ_labeled_*` files).
+5. Optional: `python -m experiments.correlation` for the queue-increment correlation.
+6. Tests: `pytest`.
 
 ---
 
